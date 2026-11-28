@@ -308,7 +308,7 @@ const Au={ctx:null,on:leggi('audio',true),out:null,mus:null,rum:null,note:{},mod
  fischioTreno(){ const c=this.ctx; if(!c) return; const t=c.currentTime, d=tra(.9,1.5); [587,698,880].forEach((f,i)=>this.verso([f*.97,f,f,f*.985],d,.014,{t:t,onda:i?'triangle':'sawtooth',fr:2200,att:.12})); this.soffio(d,'bandpass',1500,1200,.025,t,1.2) },
  speroni(n){ const c=this.ctx; if(!c) return; for(let i=0;i<(n||4);i++){ const t=c.currentTime+.25+i*.62; this.tono('sine',95,50,.09,.22,t); this.soffio(.06,'lowpass',420,150,.16,t); for(let k=0;k<3;k++) this.tono('sine',tra(3300,4600),tra(3200,4400),.11,.022,t+.05+k*.035) } },
  scoppietta(t){ this.soffio(tra(.012,.04),'bandpass',tra(1400,5200),900,tra(.025,.08),t,2); if(R()<.12) this.tono('sine',tra(160,260),90,.05,.05,t) },
- finale(ok){ if(!Col.colpo(ok?'vince':'perde')) this.fanfara(ok) },
+ finale(ok){ const k=ok?'vince':'perde'; if(Col.voci&&Col.voci[k]) this.musica(null); if(!Col.colpo(k)) this.fanfara(ok) },
  galoppo(dur){ const c=this.ctx; if(!c) return; for(let i=0;i<dur/.14;i++) this.colpo('Z',c.currentTime+i*.14+(i%3===2?.05:0),.9,null) },
  tasto(on){ const c=this.ctx; if(!c) return; if(on){ this.tasto(false); const o=c.createOscillator(), q=c.createGain(); o.frequency.value=640; q.gain.setValueAtTime(.0001,c.currentTime); q.gain.linearRampToValueAtTime(.16,c.currentTime+.01); o.connect(q); q.connect(this.out); o.start(); this.tk=[o,q]; this.scatto() } else if(this.tk){ const t=c.currentTime; this.tk[1].gain.setTargetAtTime(.0001,t,.012); this.tk[0].stop(t+.08); this.tk=null } },
  fanfara(ok){ const c=this.ctx; if(!c) return; const n=ok?[57,60,64,69,72,76]:[57,56,52,50,45]; n.forEach((m,i)=>this.pizzica(m,c.currentTime+i*(ok?.13:.26),.5,this.out)) },
@@ -437,7 +437,7 @@ const Col={buf:null,base:0,voci:null,info:null,chiave:null,voluta:null,viva:fals
  installa(file){ return file.arrayBuffer().then(b=>{ this.leggi(b); return this._op('readwrite',s=>s.put(b,'pacco')).then(()=>{ this.salvata=true },()=>{ this.salvata=false }) }).then(()=>this.rinfresca()) },
  togli(){ this.ferma(); this.buf=this.voci=this.info=null; this.cache={}; return this._op('readwrite',s=>s.delete('pacco')).catch(()=>{}).then(()=>this.rinfresca()) },
  rinfresca(){ const m=Au.modo; Au.modo=undefined; Au.musica(m===undefined?null:m) },
- scegli(m){ if(!m||!this.voci) return null; const i=G.miss, c=[]; if(i>=0&&G.stato!=='titolo') c.push(m+'@'+i,m+'#'+(i/5|0)); c.push(m); for(const k of c) if(this.voci[k]) return k; return null },
+ scegli(m){ if(!m||!this.voci) return null; let i=G.miss; const c=[]; if(m==='bivacco'){ try{ const f=P_.fatte; let j=0; while(j<29&&f[j]) j++; i=j }catch(e){} } if(i>=0&&G.stato!=='titolo') c.push(m+'@'+i,m+'#'+(i/5|0)); c.push(m); for(const k of c) if(this.voci[k]) return k; return null },
  dati(k){ if(this.cache[k]) return this.cache[k]; const q=this.voci[k], ab=this.buf.slice(this.base+q.da,this.base+q.da+q.n);
   const p=new Promise((ok,no)=>{ const r=Au.ctx.decodeAudioData(ab,ok,no); if(r&&r.catch) r.catch(()=>{}) }); this.cache[k]=p;
   const ks=Object.keys(this.cache); if(ks.length>3) for(const x of ks) if(x!==k&&x!==this.chiave&&x!=='vince'&&x!=='perde'){ delete this.cache[x]; break }
